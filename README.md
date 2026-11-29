@@ -34,16 +34,19 @@ Abierto → En análisis → En acción → En verificación → ¿Eficaz?
 
 | Archivo | Qué es |
 | --- | --- |
-| `Codigo.gs` | El motor: crea las hojas, guarda los datos, envía correos y recordatorios |
-| `Index.html` | Las pantallas de la aplicación web y el formulario para clientes |
+| `apps-script/Codigo.gs` | El motor: crea las hojas, guarda los datos, envía correos y recordatorios |
+| `apps-script/Index.html` | Las pantallas de la aplicación web y el formulario para clientes |
+| `index.html` | Página para Hostinger u otro hosting: muestra la aplicación de Google dentro de su dominio |
 | `capturas/` | Imágenes de referencia |
+
+> El sistema **se ejecuta en Google** (Apps Script), no en GitHub ni en Hostinger. Los archivos de `apps-script/` se pegan en Apps Script; el `index.html` de la raíz solo sirve para mostrarlo en su propio sitio web.
 
 ## Instalación (unos 15 minutos)
 
 1. **Crear la planilla.** Entre a [sheets.google.com](https://sheets.google.com), cree una hoja en blanco y llámela *Reclamo Cero*.
 2. **Pegar el código.** En la planilla vaya a **Extensiones → Apps Script**.
-    - Borre el contenido de `Código.gs` y pegue todo el contenido de `Codigo.gs`.
-    - Haga clic en **+ → HTML**, nómbrelo exactamente `Index` y pegue el contenido de `Index.html`.
+    - Borre el contenido de `Código.gs` y pegue todo el contenido de `apps-script/Codigo.gs`.
+    - Haga clic en **+ → HTML**, nómbrelo exactamente `Index` y pegue el contenido de `apps-script/Index.html`.
     - Guarde con Ctrl + S.
 3. **Instalar.** Recargue la planilla (F5). En el menú nuevo **🛠 Reclamo Cero** elija **1) Instalar o reparar el sistema** y autorice los permisos que pide Google. Si aparece "Google no ha verificado esta aplicación", use **Configuración avanzada → Ir a Reclamo Cero → Permitir**.
 4. **Configurar.** En la hoja **Configuracion** complete la columna VALOR: nombre de la empresa, **clave de acceso** (viene como `1234`, cámbiela), correo del jefe de calidad y plazos. Agregue a las personas en la hoja **Responsables**.
@@ -55,6 +58,15 @@ Abierto → En análisis → En acción → En verificación → ¿Eficaz?
 Opcional: **Cargar datos de ejemplo** para probar con 3 casos, y **Activar recordatorios diarios (8:00)**.
 
 Al actualizar el código más adelante: pegue la nueva versión y vaya a **Implementar → Gestionar implementaciones → ✏️ → Nueva versión → Implementar** (el enlace no cambia).
+
+## Mostrarlo en su sitio de Hostinger
+
+Hostinger no puede ejecutar el sistema por sí solo (por eso, sin un `index.html`, muestra **403 Forbidden**). Lo que sí puede es mostrar la aplicación de Google dentro de su dominio:
+
+1. Termine primero la instalación en Google (pasos 1 a 6) y copie el enlace que termina en `/exec`.
+2. Abra `index.html` (en GitHub: clic en el archivo → ícono del lápiz) y pegue el enlace en la línea `var URL_APP = '...'`. Guarde.
+3. Suba a Hostinger **solo el archivo `index.html`** a la carpeta `public_html` (Administrador de archivos), o vuelva a implementar si conectó Hostinger con este repositorio de GitHub.
+4. Su sitio mostrará la aplicación interna. El formulario para clientes queda en `https://su-sitio/?vista=cliente`.
 
 ## Hojas de la planilla
 
@@ -80,4 +92,4 @@ Al actualizar el código más adelante: pegue la nueva versión y vaya a **Imple
 
 - Los correos salen desde la cuenta de Google que publica la aplicación (Gmail gratuito: unos 100 al día).
 - La clave de acceso se guarda en la propia planilla, no en este código. El valor `1234` es solo el inicial.
-- Para incrustar el formulario en una web (Hostinger, WordPress): `<iframe src="SU-URL?vista=cliente" width="100%" height="1100" style="border:0"></iframe>`.
+- Para incrustar solo el formulario dentro de una página existente (WordPress, Elementor): `<iframe src="SU-URL?vista=cliente" width="100%" height="1100" style="border:0"></iframe>`.

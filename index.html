@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reclamo Cero · Reclamos y No Conformidades</title>
+<script>
+  /* =====================================================================
+     ÚNICO CAMBIO NECESARIO:
+     Pegue entre las comillas el enlace de su aplicación de Google
+     (el que termina en /exec). Lo encuentra en Apps Script:
+     Implementar → Gestionar implementaciones → URL de la aplicación web.
+     ===================================================================== */
+  var URL_APP = 'PEGUE-AQUI-SU-ENLACE-QUE-TERMINA-EN-/exec';
+</script>
+<style>
+  html, body { margin: 0; height: 100%; background: #f3f5f8; font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  iframe { border: 0; width: 100%; height: 100%; display: block; }
+  .aviso { max-width: 560px; margin: 60px auto; background: #fff; border: 1px solid #e3e7ee; border-radius: 14px; padding: 28px; color: #1f2937; line-height: 1.5; }
+  .aviso h1 { font-size: 20px; margin: 0 0 10px; color: #0f2a44; }
+  .aviso code { background: #eef1f5; padding: 2px 6px; border-radius: 5px; }
+  .aviso ol { padding-left: 20px; }
+</style>
+</head>
+<body>
+<script>
+  (function () {
+    var listo = /^https:\/\/script\.google\.com\/.+\/exec$/.test(URL_APP.trim());
+    if (!listo) {
+      document.body.innerHTML =
+        '<div class="aviso"><h1>Falta conectar la aplicación</h1>' +
+        '<p>Este sitio muestra el sistema Reclamo Cero, que funciona en Google. Para terminar:</p>' +
+        '<ol><li>En Apps Script copie la <b>URL de la aplicación web</b> (termina en <code>/exec</code>).</li>' +
+        '<li>Abra el archivo <code>index.html</code> de este sitio y péguela donde dice <code>PEGUE-AQUI...</code>.</li>' +
+        '<li>Guarde y recargue esta página.</li></ol></div>';
+      return;
+    }
+    var cliente = /[?&]vista=cliente\b/.test(location.search);
+    var f = document.createElement('iframe');
+    f.src = URL_APP.trim() + (cliente ? '?vista=cliente' : '');
+    f.title = 'Reclamo Cero';
+    f.allow = 'clipboard-write';
+    document.body.appendChild(f);
+  })();
+</script>
+</body>
+</html>
