@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --azul:#0f2a44; --azul2:#1d4166; --acento:#0ea5a4; --acento2:#0b8584;
+    --fondo:#f3f5f8; --tarjeta:#ffffff; --borde:#e3e7ee; --texto:#1f2937; --suave:#6b7280;
+    --rojo:#b91c1c; --rojoSuave:#fde2e1; --ambar:#92400e; --ambarSuave:#fef3c7;
+    --verde:#166534; --verdeSuave:#dcfce7; --radio:12px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--fondo);color:var(--texto);font-size:15px;line-height:1.45}
+  button,input,select,textarea{font:inherit;color:inherit}
+  .hidden{display:none!important}
+
+  /* Encabezado */
+  .top{background:var(--azul);color:#fff;position:sticky;top:0;z-index:20;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+  .top-in{max-width:1200px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .marca{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;margin-right:auto}
+  .logo{width:34px;height:34px;border-radius:9px;background:var(--acento);display:grid;place-items:center;font-size:18px}
+  .marca small{display:block;font-weight:400;font-size:12px;opacity:.75}
+  .nav{display:flex;gap:4px;flex-wrap:wrap}
+  .nav button{background:transparent;border:0;color:#d6e2ee;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:600;font-size:14px}
+  .nav button:hover{background:rgba(255,255,255,.08);color:#fff}
+  .nav button.act{background:#fff;color:var(--azul)}
+  .nav .nuevo{background:var(--acento);color:#fff}
+  .nav .nuevo:hover{background:var(--acento2)}
+  .usuario{font-size:13px;opacity:.85}
+  .usuario a{color:#9fe3e2;cursor:pointer;margin-left:6px;text-decoration:underline}
+
+  main{max-width:1200px;margin:0 auto;padding:20px 16px 60px}
+  h1{font-size:22px;margin:0 0 4px}
+  h2{font-size:18px;margin:0 0 12px}
+  h3{font-size:15px;margin:18px 0 10px;color:var(--azul2);text-transform:uppercase;letter-spacing:.04em}
+  .sub{color:var(--suave);margin:0 0 18px}
+  .card{background:var(--tarjeta);border:1px solid var(--borde);border-radius:var(--radio);padding:18px;margin-bottom:16px}
+
+  /* Indicadores */
+  .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+  .kpi{background:#fff;border:1px solid var(--borde);border-radius:var(--radio);padding:14px 16px;cursor:pointer;transition:transform .12s, box-shadow .12s}
+  .kpi:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(15,42,68,.08)}
+  .kpi .n{font-size:30px;font-weight:800;line-height:1.1}
+  .kpi .t{color:var(--suave);font-size:13px;font-weight:600}
+  .kpi.rojo .n{color:var(--rojo)} .kpi.verde .n{color:var(--verde)} .kpi.ambar .n{color:#b45309}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+  .barra{display:grid;grid-template-columns:130px 1fr 40px;gap:8px;align-items:center;margin:7px 0;font-size:14px}
+  .barra .pista{background:#eef1f5;border-radius:6px;height:14px;overflow:hidden}
+  .barra .relleno{height:100%;border-radius:6px;background:var(--acento)}
+  .barra .et{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .barra .v{text-align:right;font-weight:700}
+  .meses{display:flex;align-items:flex-end;gap:12px;height:170px;padding-top:10px}
+  .mes{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+  .mes .cols{display:flex;gap:4px;align-items:flex-end;height:130px}
+  .mes .c{width:16px;border-radius:4px 4px 0 0;background:var(--azul2);min-height:2px}
+  .mes .c.cer{background:var(--acento)}
+  .mes span{font-size:12px;color:var(--suave)}
+  .leyenda{display:flex;gap:14px;font-size:12px;color:var(--suave);margin-top:6px}
+  .leyenda i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:middle}
+
+  /* Tablas */
+  .filtros{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .filtros input,.filtros select{padding:9px 10px;border:1px solid var(--borde);border-radius:8px;background:#fff;min-width:150px}
+  .filtros input{flex:1;min-width:200px}
+  .tabla-wrap{overflow-x:auto;border:1px solid var(--borde);border-radius:var(--radio);background:#fff}
+  table{border-collapse:collapse;width:100%;font-size:14px}
+  th{background:#f7f9fb;text-align:left;padding:10px;border-bottom:1px solid var(--borde);font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--suave);white-space:nowrap}
+  td{padding:10px;border-bottom:1px solid #f0f2f5;vertical-align:top}
+  tbody tr{cursor:pointer}
+  tbody tr:hover{background:#f6fbfb}
+  .desc{max-width:340px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .vacio{padding:30px;text-align:center;color:var(--suave)}
+  .cuenta{color:var(--suave);font-size:13px;margin:8px 2px}
+
+  /* Etiquetas */
+  .b{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+  .est-abierto{background:#dbeafe;color:#1e40af}
+  .est-en-analisis{background:#fef3c7;color:#92400e}
+  .est-en-accion{background:#ffedd5;color:#9a3412}
+  .est-en-verificacion{background:#ede9fe;color:#5b21b6}
+  .est-cerrado{background:var(--verdeSuave);color:var(--verde)}
+  .est-anulado{background:#e5e7eb;color:#4b5563}
+  .est-pendiente{background:#fef3c7;color:#92400e}
+  .est-en-curso{background:#dbeafe;color:#1e40af}
+  .est-realizada{background:var(--verdeSuave);color:var(--verde)}
+  .est-verificada{background:#bbf7d0;color:#14532d}
+  .est-cancelada{background:#e5e7eb;color:#4b5563}
+  .sev-critica{background:#7f1d1d;color:#fff}
+  .sev-alta{background:var(--rojoSuave);color:#991b1b}
+  .sev-media{background:var(--ambarSuave);color:var(--ambar)}
+  .sev-baja{background:var(--verdeSuave);color:var(--verde)}
+  .rojo-t{color:var(--rojo);font-weight:700}
+
+  /* Formularios */
+  .form label{display:block;font-weight:600;font-size:14px;margin-bottom:12px}
+  .form input,.form select,.form textarea{display:block;width:100%;margin-top:5px;padding:10px 11px;border:1px solid #cfd6df;border-radius:8px;background:#fff;font-weight:400}
+  .form input:focus,.form select:focus,.form textarea:focus{outline:2px solid rgba(14,165,164,.35);border-color:var(--acento)}
+  .form textarea{resize:vertical}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 14px}
+  .ayuda{font-weight:400;color:var(--suave);font-size:13px;display:block;margin-top:3px}
+  .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+  .btn{border:0;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer;background:var(--acento);color:#fff}
+  .btn:hover{background:var(--acento2)}
+  .btn.sec{background:#fff;color:var(--azul);border:1px solid #cfd6df}
+  .btn.sec:hover{background:#f3f5f8}
+  .btn.peligro{background:#fff;color:var(--rojo);border:1px solid #f3c2c2}
+  .btn.azul{background:var(--azul)}
+  .btn.chico{padding:6px 11px;font-size:13px}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+
+  /* Detalle */
+  .det-cab{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:flex-start}
+  .det-cab h1{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .volver{background:none;border:0;color:var(--acento2);font-weight:700;cursor:pointer;padding:0;margin-bottom:10px}
+  .pasos{display:flex;gap:0;margin:16px 0 4px;overflow-x:auto}
+  .paso{flex:1;min-width:110px;text-align:center;font-size:12px;font-weight:700;color:#9aa3af;position:relative;padding-top:26px}
+  .paso:before{content:"";position:absolute;top:9px;left:0;right:0;height:4px;background:#e5e7eb}
+  .paso:first-child:before{left:50%} .paso:last-child:before{right:50%}
+  .paso i{position:absolute;top:2px;left:50%;transform:translateX(-50%);width:18px;height:18px;border-radius:50%;background:#e5e7eb;border:3px solid #fff;box-shadow:0 0 0 1px #e5e7eb}
+  .paso.ok{color:var(--azul2)} .paso.ok:before{background:var(--acento)} .paso.ok i{background:var(--acento);box-shadow:0 0 0 1px var(--acento)}
+  .paso.actual{color:var(--azul)} .paso.actual i{background:#fff;border-color:var(--acento);box-shadow:0 0 0 3px rgba(14,165,164,.3)}
+  .tabs{display:flex;gap:4px;border-bottom:2px solid var(--borde);margin:18px 0 16px;overflow-x:auto}
+  .tabs button{background:none;border:0;padding:10px 14px;font-weight:700;color:var(--suave);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap}
+  .tabs button.act{color:var(--azul);border-bottom-color:var(--acento)}
+  .tabs .num{background:#eef1f5;border-radius:999px;padding:1px 7px;font-size:12px;margin-left:4px}
+  dl.datos{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px 20px;margin:0}
+  dl.datos div{padding:9px 0;border-bottom:1px dashed #edf0f3}
+  dl.datos dt{font-size:12px;color:var(--suave);font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+  dl.datos dd{margin:2px 0 0;white-space:pre-wrap;word-break:break-word}
+  .full{grid-column:1/-1}
+  .banner{padding:12px 14px;border-radius:10px;margin:10px 0;font-size:14px}
+  .banner.rojo{background:var(--rojoSuave);color:#7f1d1d}
+  .banner.info{background:#e0f2f1;color:#134e4a}
+  .banner.gris{background:#eef1f5;color:#374151}
+
+  /* 5 porqués */
+  .porques{counter-reset:pq}
+  .pq{display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:start;margin-bottom:8px}
+  .pq b{background:var(--azul2);color:#fff;border-radius:8px;height:40px;display:grid;place-items:center;font-size:13px;margin-top:5px;white-space:nowrap}
+  .problema{background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:14px}
+
+  /* Ishikawa */
+  .fish{display:grid;grid-template-rows:auto auto auto;gap:8px;margin:6px 0 10px}
+  .fish-fila{display:grid;grid-template-columns:repeat(3,1fr) 180px;gap:10px}
+  .espina{display:grid;grid-template-columns:1fr 180px;align-items:center;gap:10px}
+  .espina .linea{height:6px;background:var(--azul2);border-radius:3px;position:relative}
+  .espina .linea:after{content:"";position:absolute;right:-12px;top:-7px;border-left:14px solid var(--azul2);border-top:10px solid transparent;border-bottom:10px solid transparent}
+  .cabeza{background:var(--azul);color:#fff;border-radius:10px;padding:8px 10px;font-size:12.5px;font-weight:700}
+  .hueso{background:#f8fafc;border:1px solid var(--borde);border-radius:10px;padding:8px}
+  .hueso span{font-size:12px;font-weight:800;color:var(--azul2);text-transform:uppercase}
+  .hueso textarea{margin-top:4px!important;min-height:64px;font-size:14px}
+  @media (max-width:760px){
+    .top{position:static}
+    .fish-fila{grid-template-columns:1fr} .fish-fila > div:last-child{display:none}
+    .espina{grid-template-columns:1fr} .espina .linea{display:none}
+    .fish{grid-template-rows:auto}
+    .barra{grid-template-columns:100px 1fr 34px}
+  }
+
+  /* Acciones */
+  .acc{border:1px solid var(--borde);border-left:5px solid var(--acento);border-radius:10px;padding:12px 14px;margin-bottom:10px;background:#fff}
+  .acc.venc{border-left-color:var(--rojo)}
+  .acc.fin{border-left-color:#22c55e;opacity:.92}
+  .acc-cab{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+  .acc p{margin:6px 0}
+  .meta{font-size:13px;color:var(--suave)}
+
+  /* Línea de tiempo */
+  .tl{border-left:3px solid var(--borde);margin-left:8px;padding-left:18px}
+  .ev{position:relative;margin-bottom:14px}
+  .ev:before{content:"";position:absolute;left:-26px;top:4px;width:13px;height:13px;border-radius:50%;background:var(--acento);border:3px solid #fff;box-shadow:0 0 0 1px var(--acento)}
+  .ev .q{font-size:12px;color:var(--suave)}
+  .ev .e{font-weight:700}
+
+  /* Modal, aviso, carga */
+  .modal{position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:30px 12px;overflow-y:auto}
+  .modal-box{background:#fff;border-radius:14px;max-width:760px;width:100%;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+  .modal-cab{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+  .modal-cab h2{margin:0}
+  .x{background:none;border:0;font-size:26px;cursor:pointer;color:var(--suave);line-height:1}
+  #toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:80;display:flex;flex-direction:column;gap:8px;align-items:center}
+  .tst{background:var(--azul);color:#fff;padding:12px 18px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.2);font-weight:600;max-width:90vw}
+  .tst.error{background:var(--rojo)}
+  #carga{position:fixed;inset:0;background:rgba(255,255,255,.55);z-index:90;display:grid;place-items:center}
+  .spin{width:46px;height:46px;border:5px solid #d7e3ea;border-top-color:var(--acento);border-radius:50%;animation:g 0.8s linear infinite}
+  @keyframes g{to{transform:rotate(360deg)}}
+
+  /* Acceso y formulario cliente */
+  .centro{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(160deg,var(--azul) 0%,#16466f 55%,var(--acento2) 100%)}
+  .login{background:#fff;border-radius:16px;padding:28px;width:100%;max-width:400px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+  .login .logo{width:48px;height:48px;font-size:24px;margin-bottom:10px;color:#fff}
+  .cliente-box{max-width:640px}
+  .chk{display:flex!important;gap:8px;align-items:center;font-weight:500!important}
+  .chk input{width:auto!important;margin:0!important}
+  .trampa{position:absolute;left:-5000px;height:0;overflow:hidden}
+  .folio-grande{font-size:30px;font-weight:800;color:var(--azul);background:#e0f2f1;border-radius:12px;padding:14px;text-align:center;letter-spacing:.04em;margin:14px 0}
+
+  /* Impresión */
+  #print-area{display:none}
+  @media print{
+    body{background:#fff}
+    body > *:not(#print-area){display:none!important}
+    #print-area{display:block!important;font-size:12px;color:#000}
+    #print-area h1{font-size:18px} #print-area h2{font-size:14px;margin:16px 0 6px;border-bottom:2px solid #0f2a44;padding-bottom:3px}
+    #print-area table{width:100%;border-collapse:collapse;margin-bottom:6px}
+    #print-area td,#print-area th{border:1px solid #bbb;padding:5px 7px;text-align:left;vertical-align:top;font-size:11.5px}
+    #print-area th{background:#eee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .firmas{display:flex;gap:40px;margin-top:50px} .firmas div{flex:1;border-top:1px solid #000;text-align:center;padding-top:4px}
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal" class="modal hidden" onclick="if(event.target===this)cerrarModal()"><div class="modal-box" id="modal-box"></div></div>
+<div id="toast"></div>
+<div id="carga" class="hidden"><div class="spin"></div></div>
+<div id="print-area"></div>
+
+<script>
+var MODO = '<?= modo ?>';
+var S = {
+  clave: '', usuario: '', d: null, vista: 'panel', folio: null, tab: 'datos', det: null,
+  f: { q: '', estado: 'activos', sev: '', area: '', resp: '' },
+  fa: { estado: 'abiertas', resp: '' }
+};
+var PASOS = ['Abierto', 'En análisis', 'En acción', 'En verificación', 'Cerrado'];
+
+/* ---------- utilidades ---------- */
+function $(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s === null || s === undefined ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function api(fn) {
+  var args = Array.prototype.slice.call(arguments, 1);
+  return new Promise(function (ok, no) {
+    var r = google.script.run.withSuccessHandler(ok).withFailureHandler(no);
+    r[fn].apply(r, args);
+  });
+}
+function cargando(on) { $('carga').classList.toggle('hidden', !on); }
+function aviso(msg, tipo) {
+  var t = document.createElement('div');
+  t.className = 'tst' + (tipo === 'error' ? ' error' : '');
+  t.textContent = msg;
+  $('toast').appendChild(t);
+  setTimeout(function () { t.remove(); }, tipo === 'error' ? 6000 : 3500);
+}
+function fallo(e) {
+  cargando(false);
+  var m = (e && e.message) ? e.message : String(e);
+  m = m.replace(/^Exception:\s*/, '').replace(/^Error:\s*/, '');
+  if (/Clave incorrecta/.test(m) && MODO !== 'cliente') { salir(true); }
+  aviso(m, 'error');
+}
+function slug(s) {
+  return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+function fF(s) {
+  if (!s) return '—';
+  s = String(s);
+  var p = s.substring(0, 10).split('-');
+  if (p.length < 3) return s;
+  return p[2] + '-' + p[1] + '-' + p[0] + (s.length > 10 ? ' ' + s.substring(11) : '');
+}
+function utc(s) { var p = String(s).substring(0, 10).split('-'); return Date.UTC(+p[0], +p[1] - 1, +p[2]); }
+function dias(a, b) { return Math.round((utc(b) - utc(a)) / 86400000); }
+function sumar(fecha, n) { return new Date(utc(fecha) + n * 86400000).toISOString().substring(0, 10); }
+function cerrado(r) { return r.estado === 'Cerrado' || r.estado === 'Anulado'; }
+function vencido(r) { return !cerrado(r) && r.fechaLimite && r.fechaLimite < S.d.hoy; }
+function accAbierta(a) { return a.estado === 'Pendiente' || a.estado === 'En curso'; }
+function accVencida(a) { return accAbierta(a) && a.fechaCompromiso && a.fechaCompromiso < S.d.hoy; }
+function bE(e) { return e ? '<span class="b est-' + slug(e) + '">' + esc(e) + '</span>' : ''; }
+function bS(s) { return s ? '<span class="b sev-' + slug(s) + '">' + esc(s) + '</span>' : ''; }
+function opciones(lista, sel, vacio) {
+  var h = vacio ? '<option value="">— Seleccione —</option>' : '';
+  var l = (lista || []).slice();
+  if (sel && l.indexOf(sel) < 0) l.unshift(sel);
+  l.forEach(function (v) { h += '<option value="' + esc(v) + '"' + (v === sel ? ' selected' : '') + '>' + esc(v) + '</option>'; });
+  return h;
+}
+function nombresResp() { return (S.d.responsables || []).map(function (r) { return r.nombre; }); }
+function datosForm(f) {
+  var o = {};
+  new FormData(f).forEach(function (v, k) { o[k] = String(v).trim(); });
+  return o;
+}
+function link(u) {
+  if (!u) return '—';
+  var url = /^https?:\/\//i.test(u) ? u : 'https://' + u;
+  return '<a href="' + esc(url) + '" target="_blank" rel="noopener">Abrir evidencia ↗</a>';
+}
+function modal(html) { $('modal-box').innerHTML = html; $('modal').classList.remove('hidden'); window.scrollTo(0, 0); }
+function cerrarModal() { $('modal').classList.add('hidden'); $('modal-box').innerHTML = ''; }
+function cabModal(t) { return '<div class="modal-cab"><h2>' + esc(t) + '</h2><button class="x" type="button" onclick="cerrarModal()">×</button></div>'; }
+
+/* ---------- inicio ---------- */
+window.onload = function () {
+  if (MODO === 'cliente') return iniciarCliente();
+  var g = null;
+  try { g = JSON.parse(localStorage.getItem('rc_sesion') || 'null'); } catch (e) {}
+  if (g && g.clave) { S.clave = g.clave; S.usuario = g.usuario || ''; entrar(); }
+  else pantallaLogin();
+};
+
+function pantallaLogin() {
+  $('app').innerHTML =
+    '<div class="centro"><form class="login form" onsubmit="return login(event)">' +
+    '<div class="logo">✓</div><h1>Reclamo Cero</h1>' +
+    '<p class="sub">Gestión de reclamos y no conformidades</p>' +
+    '<label>Su nombre<input name="usuario" required placeholder="Ej: Ana Torres" value="' + esc(S.usuario) + '"></label>' +
+    '<label>Clave de acceso<input name="clave" type="password" required placeholder="La entrega el administrador"></label>' +
+    '<label class="chk"><input type="checkbox" name="rec" checked> Recordarme en este equipo</label>' +
+    '<div class="btns"><button class="btn" style="width:100%">Ingresar</button></div></form></div>';
+}
+
+function login(ev) {
+  ev.preventDefault();
+  var f = ev.target;
+  S.usuario = f.usuario.value.trim();
+  S.clave = f.clave.value.trim();
+  var recordar = f.rec.checked;
+  cargando(true);
+  api('apiLogin', S.clave).then(function () {
+    try {
+      if (recordar) localStorage.setItem('rc_sesion', JSON.stringify({ clave: S.clave, usuario: S.usuario }));
+      else localStorage.removeItem('rc_sesion');
+    } catch (e) {}
+    entrar();
+  }).catch(fallo);
+  return false;
+}
+
+function salir(silencioso) {
+  try { localStorage.removeItem('rc_sesion'); } catch (e) {}
+  S.clave = ''; S.d = null;
+  cerrarModal();
+  pantallaLogin();
+  if (!silencioso) aviso('Sesión cerrada');
+}
+
+function entrar() {
+  cargando(true);
+  api('apiInicio', S.clave).then(function (d) {
+    cargando(false);
+    S.d = d;
+    armarMarco();
+    ir('panel');
+  }).catch(function (e) { pantallaLogin(); fallo(e); });
+}
+
+function recargar(despues) {
+  cargando(true);
+  api('apiInicio', S.clave).then(function (d) {
+    cargando(false);
+    S.d = d;
+    if (despues) despues();
+  }).catch(fallo);
+}
+
+function armarMarco() {
+  var urlCli = S.d.urlApp ? S.d.urlApp + '?vista=cliente' : '';
+  $('app').innerHTML =
+    '<header class="top"><div class="top-in">' +
+    '<div class="marca"><div class="logo">✓</div><div>' + esc(S.d.empresa) + '<small>Reclamos y No Conformidades</small></div></div>' +
+    '<nav class="nav" id="nav">' +
+    '<button data-v="panel" onclick="ir(\'panel\')">Panel</button>' +
+    '<button data-v="registros" onclick="ir(\'registros\')">Registros</button>' +
+    '<button data-v="acciones" onclick="ir(\'acciones\')">Acciones</button>' +
+    '<button data-v="nuevo" class="nuevo" onclick="ir(\'nuevo\')">+ Nuevo registro</button>' +
+    '</nav>' +
+    '<div class="usuario">👤 ' + esc(S.usuario || 'Sin nombre') +
+    (urlCli ? '<a href="' + esc(urlCli) + '" target="_blank">Formulario clientes</a>' : '') +
+    '<a onclick="salir()">Salir</a></div>' +
+    '</div></header><main id="vista"></main>';
+}
+
+function ir(v) {
+  S.vista = v;
+  document.querySelectorAll('#nav button').forEach(function (b) { b.classList.toggle('act', b.getAttribute('data-v') === v); });
+  if (v === 'panel') vPanel();
+  if (v === 'registros') vRegistros();
+  if (v === 'acciones') vAcciones();
+  if (v === 'nuevo') vNuevo();
+  window.scrollTo(0, 0);
+}
+
+/* ---------- PANEL ---------- */
+function barras(titulo, pares, clase) {
+  var max = Math.max.apply(null, pares.map(function (p) { return p[1]; }).concat([1]));
+  var h = '<div class="card"><h2>' + esc(titulo) + '</h2>';
+  if (!pares.length) h += '<div class="vacio">Sin datos aún</div>';
+  pares.forEach(function (p) {
+    var color = clase ? clase(p[0]) : '';
+    h += '<div class="barra"><span class="et" title="' + esc(p[0]) + '">' + esc(p[0] || 'Sin asignar') + '</span>' +
+      '<div class="pista"><div class="relleno" style="width:' + Math.round(p[1] * 100 / max) + '%;' + color + '"></div></div>' +
+      '<span class="v">' + p[1] + '</span></div>';
+  });
+  return h + '</div>';
+}
+function contar(lista, campo) {
+  var m = {};
+  lista.forEach(function (x) { var k = x[campo] || ''; m[k] = (m[k] || 0) + 1; });
+  return Object.keys(m).map(function (k) { return [k, m[k]]; }).sort(function (a, b) { return b[1] - a[1]; });
+}
+
+function vPanel() {
+  var R = S.d.reclamos, A = S.d.acciones;
+  var activos = R.filter(function (r) { return !cerrado(r); });
+  var venc = R.filter(vencido);
+  var crit = activos.filter(function (r) { return r.severidad === 'Crítica'; });
+  var cerr = R.filter(function (r) { return r.estado === 'Cerrado'; });
+  var aTiempo = cerr.filter(function (r) { return r.fechaCierre && r.fechaLimite && r.fechaCierre <= r.fechaLimite; }).length;
+  var pct = cerr.length ? Math.round(aTiempo * 100 / cerr.length) + '%' : '—';
+  var prom = cerr.length ? (cerr.reduce(function (s, r) { return s + Math.max(0, dias(r.fecha, r.fechaCierre || r.fecha)); }, 0) / cerr.length).toFixed(1) : '—';
+  var accV = A.filter(accVencida).length;
+  var accP = A.filter(accAbierta).length;
+
+  var kp = function (n, t, cls, acc) { return '<div class="kpi ' + cls + '" onclick="' + acc + '"><div class="n">' + n + '</div><div class="t">' + t + '</div></div>'; };
+  var h = '<h1>Panel de control</h1><p class="sub">Hoy ' + fF(S.d.hoy) + ' · Haga clic en un indicador para ver el detalle.</p>' +
+    '<div class="kpis">' +
+    kp(R.length, 'Total registros', '', "filtrar('todos')") +
+    kp(activos.length, 'Abiertos (sin cerrar)', 'ambar', "filtrar('activos')") +
+    kp(venc.length, 'Fuera de plazo', venc.length ? 'rojo' : '', "filtrar('vencidos')") +
+    kp(crit.length, 'Críticos sin cerrar', crit.length ? 'rojo' : '', "filtrar('activos','Crítica')") +
+    kp(cerr.length, 'Cerrados', 'verde', "filtrar('Cerrado')") +
+    kp(pct, 'Cerrados dentro de plazo', 'verde', "filtrar('Cerrado')") +
+    kp(prom, 'Días promedio de cierre', '', "filtrar('Cerrado')") +
+    kp(accP + (accV ? ' <small style="font-size:14px;color:#b91c1c">(' + accV + ' venc.)</small>' : ''), 'Acciones pendientes', accV ? 'rojo' : '', "filtrarAcc('abiertas')") +
+    '</div>';
+
+  // Requieren atención
+  var aten = venc.concat(crit.filter(function (r) { return venc.indexOf(r) < 0; }))
+    .sort(function (a, b) { return String(a.fechaLimite).localeCompare(String(b.fechaLimite)); }).slice(0, 8);
+  h += '<div class="card"><h2>⚠️ Requieren atención</h2>';
+  if (!aten.length) h += '<div class="vacio">Todo al día. No hay registros vencidos ni críticos abiertos. 👍</div>';
+  else h += '<div class="tabla-wrap"><table><thead><tr><th>Folio</th><th>Descripción</th><th>Severidad</th><th>Responsable</th><th>Límite</th><th>Estado</th></tr></thead><tbody>' +
+    aten.map(function (r) {
+      return '<tr onclick="abrir(\'' + esc(r.folio) + '\')"><td><b>' + esc(r.folio) + '</b></td><td><div class="desc">' + esc(r.descripcion) + '</div></td>' +
+        '<td>' + bS(r.severidad) + '</td><td>' + esc(r.responsable || '—') + '</td>' +
+        '<td class="' + (vencido(r) ? 'rojo-t' : '') + '">' + fF(r.fechaLimite) + '</td><td>' + bE(r.estado) + '</td></tr>';
+    }).join('') + '</tbody></table></div>';
+  h += '</div>';
+
+  // Gráficos
+  var colSev = { 'Crítica': '#7f1d1d', 'Alta': '#ef4444', 'Media': '#f59e0b', 'Baja': '#22c55e' };
+  var porEstado = S.d.estados.map(function (e) { return [e, R.filter(function (r) { return r.estado === e; }).length]; });
+  var porSev = S.d.severidades.map(function (s) { return [s, R.filter(function (r) { return r.severidad === s; }).length]; });
+  h += '<div class="grid2">' +
+    barras('Por estado', porEstado) +
+    barras('Por severidad', porSev, function (k) { return 'background:' + (colSev[k] || '#0ea5a4'); }) +
+    barras('Por área', contar(R, 'area').slice(0, 8)) +
+    barras('Por tipo', contar(R, 'tipo').slice(0, 8)) +
+    '</div>';
+
+  // Últimos 6 meses
+  var meses = [], nom = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+  var y = +S.d.hoy.substring(0, 4), m = +S.d.hoy.substring(5, 7);
+  for (var i = 5; i >= 0; i--) {
+    var mm = m - i, yy = y;
+    while (mm < 1) { mm += 12; yy--; }
+    var k = yy + '-' + (mm < 10 ? '0' : '') + mm;
+    meses.push({ k: k, n: nom[mm - 1],
+      reg: R.filter(function (r) { return String(r.fecha).substring(0, 7) === k; }).length,
+      cer: R.filter(function (r) { return r.estado === 'Cerrado' && String(r.fechaCierre).substring(0, 7) === k; }).length });
+  }
+  var mx = Math.max.apply(null, meses.map(function (x) { return Math.max(x.reg, x.cer); }).concat([1]));
+  h += '<div class="card"><h2>Últimos 6 meses</h2><div class="meses">' + meses.map(function (x) {
+    return '<div class="mes"><div class="cols">' +
+      '<div class="c" title="Registrados: ' + x.reg + '" style="height:' + Math.round(x.reg * 125 / mx) + 'px"></div>' +
+      '<div class="c cer" title="Cerrados: ' + x.cer + '" style="height:' + Math.round(x.cer * 125 / mx) + 'px"></div>' +
+      '</div><span>' + x.n + ' (' + x.reg + '/' + x.cer + ')</span></div>';
+  }).join('') + '</div><div class="leyenda"><span><i style="background:#1d4166"></i>Registrados</span><span><i style="background:#0ea5a4"></i>Cerrados</span></div></div>';
+
+  $('vista').innerHTML = h;
+}
+
+function filtrar(estado, sev) {
+  S.f = { q: '', estado: estado, sev: sev || '', area: '', resp: '' };
+  ir('registros');
+}
+function filtrarAcc(estado) { S.fa = { estado: estado, resp: '' }; ir('acciones'); }
+
+/* ---------- REGISTROS ---------- */
+function vRegistros() {
+  var f = S.f;
+  var opEst = [['activos', 'Sin cerrar'], ['vencidos', 'Fuera de plazo'], ['todos', 'Todos']]
+    .concat(S.d.estados.map(function (e) { return [e, e]; }));
+  var h = '<h1>Registros</h1><p class="sub">Reclamos, no conformidades, hallazgos e incidentes. Haga clic en una fila para abrirla.</p>' +
+    '<div class="filtros">' +
+    '<input id="fq" placeholder="🔍 Buscar folio, cliente, descripción…" value="' + esc(f.q) + '" oninput="S.f.q=this.value;pintarTabla()">' +
+    '<select onchange="S.f.estado=this.value;pintarTabla()">' + opEst.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (o[0] === f.estado ? ' selected' : '') + '>Estado: ' + esc(o[1]) + '</option>'; }).join('') + '</select>' +
+    '<select onchange="S.f.sev=this.value;pintarTabla()"><option value="">Severidad: todas</option>' + opciones(S.d.severidades, f.sev) + '</select>' +
+    '<select onchange="S.f.area=this.value;pintarTabla()"><option value="">Área: todas</option>' + opciones(S.d.listas.areas, f.area) + '</select>' +
+    '<select onchange="S.f.resp=this.value;pintarTabla()"><option value="">Responsable: todos</option>' + opciones(nombresResp(), f.resp) + '</select>' +
+    '</div><div id="tabla"></div>';
+  $('vista').innerHTML = h;
+  pintarTabla();
+}
+
+function pintarTabla() {
+  var f = S.f, q = slug(f.q);
+  var lista = S.d.reclamos.filter(function (r) {
+    if (f.estado === 'activos' && cerrado(r)) return false;
+    if (f.estado === 'vencidos' && !vencido(r)) return false;
+    if (S.d.estados.indexOf(f.estado) >= 0 && r.estado !== f.estado) return false;
+    if (f.sev && r.severidad !== f.sev) return false;
+    if (f.area && r.area !== f.area) return false;
+    if (f.resp && r.responsable !== f.resp) return false;
+    if (q) {
+      var texto = slug([r.folio, r.cliente, r.descripcion, r.producto, r.responsable, r.tipo, r.contacto].join(' '));
+      if (texto.indexOf(q) < 0) return false;
+    }
+    return true;
+  }).sort(function (a, b) { return String(b.folio).localeCompare(String(a.folio)); });
+
+  var h = '<div class="cuenta">' + lista.length + ' registro(s)</div>';
+  if (!lista.length) { $('tabla').innerHTML = h + '<div class="card vacio">No hay registros con estos filtros.</div>'; return; }
+  h += '<div class="tabla-wrap"><table><thead><tr><th>Folio</th><th>Fecha</th><th>Tipo</th><th>Cliente / Área</th><th>Descripción</th><th>Severidad</th><th>Responsable</th><th>Límite</th><th>Estado</th></tr></thead><tbody>' +
+    lista.map(function (r) {
+      return '<tr onclick="abrir(\'' + esc(r.folio) + '\')"><td><b>' + esc(r.folio) + '</b></td><td>' + fF(r.fecha) + '</td>' +
+        '<td>' + esc(r.tipo) + '</td><td>' + esc(r.cliente || '') + (r.cliente && r.area ? '<br>' : '') + '<span class="meta">' + esc(r.area || '') + '</span></td>' +
+        '<td><div class="desc">' + esc(r.descripcion) + '</div></td><td>' + bS(r.severidad) + '</td>' +
+        '<td>' + esc(r.responsable || '—') + '</td><td class="' + (vencido(r) ? 'rojo-t' : '') + '">' + fF(r.fechaLimite) + (vencido(r) ? '<br><small>vencido</small>' : '') + '</td>' +
+        '<td>' + bE(r.estado) + '</td></tr>';
+    }).join('') + '</tbody></table></div>';
+  $('tabla').innerHTML = h;
+}
+
+/* ---------- NUEVO / EDITAR ---------- */
+function formReclamo(r, editar) {
+  r = r || {};
+  var L = S.d.listas, D = S.d.dias;
+  var resp = (S.d.responsables || []).map(function (x) {
+    return '<option value="' + esc(x.nombre) + '"' + (x.nombre === r.responsable ? ' selected' : '') + '>' + esc(x.nombre) + (x.cargo ? ' — ' + esc(x.cargo) : '') + '</option>';
+  }).join('');
+  if (r.responsable && nombresResp().indexOf(r.responsable) < 0) resp = '<option selected>' + esc(r.responsable) + '</option>' + resp;
+  var sevOp = S.d.severidades.map(function (s) {
+    return '<option value="' + s + '"' + ((r.severidad || 'Media') === s ? ' selected' : '') + '>' + s + ' (cerrar en ' + D[s] + ' días)</option>';
+  }).join('');
+  var limite = r.fechaLimite || sumar(S.d.hoy, D[r.severidad || 'Media'] || 15);
+  return '<form id="fRec" class="form" onsubmit="return ' + (editar ? 'guardarEdicion' : 'guardarNuevo') + '(event)">' +
+    '<datalist id="dlProd">' + (L.productos || []).map(function (p) { return '<option value="' + esc(p) + '">'; }).join('') + '</datalist>' +
+    '<h3>1. ¿Qué pasó?</h3><div class="grid">' +
+    '<label>Tipo de registro *<select name="tipo" required>' + opciones(L.tipos, r.tipo, true) + '</select></label>' +
+    '<label>Origen (¿quién lo detectó?)<select name="origen">' + opciones(L.origenes, r.origen, true) + '</select></label>' +
+    '<label>Área involucrada *<select name="area" required>' + opciones(L.areas, r.area, true) + '</select></label>' +
+    '<label>Producto / servicio / proceso<input name="producto" list="dlProd" value="' + esc(r.producto) + '" placeholder="Escriba o elija"></label>' +
+    '</div>' +
+    '<label>Descripción del problema *<textarea name="descripcion" rows="4" required placeholder="¿Qué pasó? ¿Cuándo y dónde? ¿Cuántas unidades o personas afectadas?">' + esc(r.descripcion) + '</textarea></label>' +
+    '<label>Evidencia (enlace a foto o documento)<input name="evidencia" value="' + esc(r.evidencia) + '" placeholder="Pegue aquí el enlace de Google Drive o de la foto"><span class="ayuda">Suba la foto a Google Drive, copie el enlace y péguelo aquí.</span></label>' +
+    '<h3>2. Cliente o proveedor (si corresponde)</h3><div class="grid">' +
+    '<label>Cliente / proveedor<input name="cliente" value="' + esc(r.cliente) + '"></label>' +
+    '<label>Nombre de contacto<input name="contacto" value="' + esc(r.contacto) + '"></label>' +
+    '<label>Correo de contacto<input name="correoContacto" type="email" value="' + esc(r.correoContacto) + '"></label>' +
+    '<label>Teléfono de contacto<input name="telefono" value="' + esc(r.telefono) + '"></label>' +
+    '</div>' +
+    '<h3>3. Gravedad y contención</h3><div class="grid">' +
+    '<label>Severidad *<select name="severidad" required onchange="cambioSev(this.value)">' + sevOp + '</select>' +
+    '<span class="ayuda">Crítica: riesgo para personas o pérdida de cliente. Alta: afecta al cliente. Media: problema acotado. Baja: detalle menor.</span></label>' +
+    '</div>' +
+    '<label>Acción inmediata (contención)<textarea name="contencion" rows="2" placeholder="Lo que se hizo de inmediato para frenar el problema (retener lote, reponer producto, etc.)">' + esc(r.contencion) + '</textarea></label>' +
+    '<h3>4. Responsable y plazo</h3><div class="grid">' +
+    '<label>Responsable de resolverlo<select name="responsable"><option value="">— Sin asignar —</option>' + resp + '</select>' +
+    '<span class="ayuda">Si no aparece, agréguelo en la hoja "Responsables".</span></label>' +
+    '<label>Fecha límite de cierre<input name="fechaLimite" id="fLim" type="date" value="' + esc(limite) + '" oninput="this.dataset.manual=1"><span class="ayuda">Se calcula sola según la severidad. Puede cambiarla.</span></label>' +
+    '</div>' +
+    '<input type="hidden" id="fBase" value="' + esc(editar ? (r.fecha || S.d.hoy) : S.d.hoy) + '">' +
+    '<div class="btns"><button class="btn">' + (editar ? 'Guardar cambios' : 'Registrar') + '</button>' +
+    '<button type="button" class="btn sec" onclick="' + (editar ? 'cerrarModal()' : "ir('panel')") + '">Cancelar</button></div></form>';
+}
+
+function cambioSev(sev) {
+  var f = $('fLim');
+  if (!f || f.dataset.manual) return;
+  f.value = sumar($('fBase').value, S.d.dias[sev] || 15);
+}
+
+function vNuevo() {
+  $('vista').innerHTML = '<h1>Nuevo registro</h1><p class="sub">Complete los datos. Los campos con * son obligatorios. Se asigna un folio automáticamente.</p>' +
+    '<div class="card">' + formReclamo({}, false) + '</div>';
+}
+
+function guardarNuevo(ev) {
+  ev.preventDefault();
+  var d = datosForm(ev.target);
+  cargando(true);
+  api('apiGuardarReclamo', S.clave, d, S.usuario).then(function (folio) {
+    aviso('✅ Registro ' + folio + ' creado');
+    recargar(function () { abrir(folio, 'datos'); });
+  }).catch(fallo);
+  return false;
+}
+
+function editar() {
+  modal(cabModal('Editar ' + S.det.reclamo.folio) + formReclamo(S.det.reclamo, true));
+  $('fLim').dataset.manual = 1;
+}
+
+function guardarEdicion(ev) {
+  ev.preventDefault();
+  var d = datosForm(ev.target);
+  cargando(true);
+  api('apiActualizarReclamo', S.clave, S.folio, d, S.usuario).then(function (r) {
+    cerrarModal();
+    aviso(r === 'Sin cambios' ? 'No había cambios' : '✅ Cambios guardados');
+    refrescar('datos');
+  }).catch(fallo);
+  return false;
+}
+
+/* ---------- DETALLE ---------- */
+function abrir(folio, tab) {
+  cargando(true);
+  api('apiDetalle', S.clave, folio).then(function (det) {
+    cargando(false);
+    S.det = det; S.folio = folio; S.tab = tab || 'datos'; S.vista = 'detalle';
+    document.querySelectorAll('#nav button').forEach(function (b) { b.classList.remove('act'); });
+    vDetalle();
+    window.scrollTo(0, 0);
+  }).catch(fallo);
+}
+
+function refrescar(tab) { recargar(function () { abrir(S.folio, tab || S.tab); }); }
+
+function vDetalle() {
+  var r = S.det.reclamo, acc = S.det.acciones;
+  var abiertos = cerrado(r) ? dias(r.fecha, r.fechaCierre || S.d.hoy) : dias(r.fecha, S.d.hoy);
+  var info = 'Registrado el ' + fF(r.fecha) + ' por ' + esc(r.registradoPor || '—') + ' · ';
+  if (r.estado === 'Cerrado') info += 'Cerrado el ' + fF(r.fechaCierre) + ' (' + abiertos + ' días)';
+  else if (r.estado === 'Anulado') info += 'Anulado';
+  else {
+    var resta = dias(S.d.hoy, r.fechaLimite || S.d.hoy);
+    info += abiertos + ' día(s) abierto · Límite ' + fF(r.fechaLimite) +
+      (resta < 0 ? ' <span class="rojo-t">(vencido hace ' + (-resta) + ' día(s))</span>' : ' (quedan ' + resta + ' día(s))');
+  }
+  var idx = PASOS.indexOf(r.estado);
+  var pasos = r.estado === 'Anulado' ? '<div class="banner gris">Este registro fue <b>anulado</b>. Revise el seguimiento para ver el motivo.</div>' :
+    '<div class="pasos">' + PASOS.map(function (p, i) {
+      var c = i < idx || r.estado === 'Cerrado' ? 'ok' : (i === idx ? 'actual' : '');
+      return '<div class="paso ' + c + '"><i></i>' + p + '</div>';
+    }).join('') + '</div>';
+  var sigue = '';
+  if (!cerrado(r)) {
+    if (!S.det.analisis) sigue = '👉 <b>Siguiente paso:</b> analice la causa raíz en la pestaña "2. Causa raíz".';
+    else if (!acc.length) sigue = '👉 <b>Siguiente paso:</b> defina las acciones correctivas en la pestaña "3. Acciones".';
+    else if (acc.some(accAbierta)) sigue = '👉 <b>Siguiente paso:</b> los responsables deben ejecutar y marcar como "Realizada" cada acción.';
+    else sigue = '👉 <b>Siguiente paso:</b> verifique si las acciones fueron eficaces con el botón "Verificar y cerrar".';
+  }
+  var nAcc = acc.filter(function (a) { return a.estado !== 'Cancelada'; }).length;
+  var tab = function (k, t) { return '<button class="' + (S.tab === k ? 'act' : '') + '" onclick="S.tab=\'' + k + '\';vDetalle()">' + t + '</button>'; };
+
+  var h = '<button class="volver" onclick="ir(\'registros\')">← Volver a registros</button>' +
+    '<div class="card"><div class="det-cab"><div><h1>' + esc(r.folio) + ' ' + bE(r.estado) + ' ' + bS(r.severidad) + '</h1>' +
+    '<div class="meta">' + esc(r.tipo) + (r.area ? ' · ' + esc(r.area) : '') + (r.cliente ? ' · ' + esc(r.cliente) : '') + '</div>' +
+    '<div class="meta">' + info + '</div></div>' +
+    '<div class="btns" style="margin:0">' +
+    '<button class="btn sec chico" onclick="editar()">✏️ Editar</button>' +
+    '<button class="btn sec chico" onclick="mEstado()">🔄 Cambiar estado</button>' +
+    '<button class="btn chico" onclick="mCerrar()"' + (cerrado(r) ? ' disabled' : '') + '>✅ Verificar y cerrar</button>' +
+    '<button class="btn sec chico" onclick="imprimir()">🖨 Imprimir informe</button>' +
+    '</div></div>' + pasos + (sigue ? '<div class="banner info">' + sigue + '</div>' : '') + '</div>' +
+    '<div class="tabs">' + tab('datos', '1. Datos') + tab('causa', '2. Causa raíz' + (S.det.analisis ? ' ✓' : '')) +
+    tab('acciones', '3. Acciones<span class="num">' + nAcc + '</span>') + tab('seg', '4. Seguimiento<span class="num">' + S.det.seguimiento.length + '</span>') + '</div>' +
+    '<div id="tabc"></div>';
+  $('vista').innerHTML = h;
+  if (S.tab === 'datos') tDatos();
+  if (S.tab === 'causa') tCausa();
+  if (S.tab === 'acciones') tAcciones();
+  if (S.tab === 'seg') tSeg();
+}
+
+function tDatos() {
+  var r = S.det.reclamo;
+  var c = function (t, v, full) { return '<div class="' + (full ? 'full' : '') + '"><dt>' + t + '</dt><dd>' + (v || '—') + '</dd></div>'; };
+  var h = '<div class="card"><dl class="datos">' +
+    c('Descripción del problema', esc(r.descripcion), true) +
+    c('Tipo', esc(r.tipo)) + c('Origen', esc(r.origen)) + c('Área', esc(r.area)) + c('Producto / servicio', esc(r.producto)) +
+    c('Cliente / proveedor', esc(r.cliente)) + c('Contacto', esc(r.contacto)) + c('Correo', esc(r.correoContacto)) + c('Teléfono', esc(r.telefono)) +
+    c('Severidad', bS(r.severidad)) + c('Responsable', esc(r.responsable) + (r.correoResp ? '<br><span class="meta">' + esc(r.correoResp) + '</span>' : '')) +
+    c('Fecha límite', fF(r.fechaLimite)) + c('Evidencia', link(r.evidencia)) +
+    c('Acción inmediata (contención)', esc(r.contencion), true);
+  if (r.eficaz || r.comentarioCierre) {
+    h += c('Verificación de eficacia', (r.eficaz === 'Sí' ? '<span class="b est-cerrado">Eficaz</span>' : r.eficaz === 'No' ? '<span class="b sev-alta">No eficaz</span>' : '') + ' ' + esc(r.comentarioCierre), true);
+  }
+  $('tabc').innerHTML = h + '</dl></div>';
+}
+
+function tCausa() {
+  var r = S.det.reclamo, a = S.det.analisis || { metodo: 'Ambos' };
+  var met = a.metodo || 'Ambos';
+  var hueso = function (k, t, ej) { return '<div class="hueso"><span>' + t + '</span><textarea name="' + k + '" rows="3" placeholder="' + ej + '">' + esc(a[k]) + '</textarea></div>'; };
+  var pq = [1, 2, 3, 4, 5].map(function (i) {
+    return '<div class="pq"><b>¿Por qué? ' + i + '</b><input name="p' + i + '" value="' + esc(a['p' + i]) + '" placeholder="' + (i === 1 ? '¿Por qué ocurrió el problema?' : '¿Por qué ocurrió lo anterior?') + '"></div>';
+  }).join('');
+  var h = '<form class="card form" onsubmit="return guardarAnalisis(event)">' +
+    '<h2>Análisis de causa raíz</h2>' +
+    '<p class="meta">Busque la causa de fondo, no el síntoma. Puede usar los 5 porqués, el diagrama de Ishikawa (6M) o ambos.' +
+    (a.analizadoPor ? ' · Último análisis: ' + esc(a.analizadoPor) + ' el ' + fF(a.fechaAnalisis) : '') + '</p>' +
+    '<label style="max-width:320px">Método<select name="metodo" onchange="verMetodo(this.value)">' +
+    opciones(['5 Porqués', 'Ishikawa (6M)', 'Ambos'], met) + '</select></label>' +
+    '<div class="problema"><b>Problema:</b> ' + esc(r.descripcion) + '</div>' +
+    '<div id="secPQ"><h3>5 Porqués</h3><p class="meta">Pregunte "¿por qué?" hasta llegar a algo que se pueda corregir. No es necesario llegar a 5.</p>' + pq + '</div>' +
+    '<div id="secIsh"><h3>Diagrama de Ishikawa (6M)</h3><p class="meta">Anote las posibles causas en cada categoría. Deje en blanco las que no apliquen.</p>' +
+    '<div class="fish"><div class="fish-fila">' +
+    hueso('manoObra', 'Mano de obra', 'Personas: capacitación, cansancio, error…') +
+    hueso('metodoTrabajo', 'Método', 'Procedimiento, instrucción, forma de hacer…') +
+    hueso('maquina', 'Máquina / equipo', 'Falla, mantención, calibración…') +
+    '<div></div></div>' +
+    '<div class="espina"><div class="linea"></div><div class="cabeza">EFECTO: ' + esc(String(r.descripcion).substring(0, 90)) + '</div></div>' +
+    '<div class="fish-fila">' +
+    hueso('material', 'Material', 'Materia prima, insumo, proveedor…') +
+    hueso('medicion', 'Medición', 'Instrumento, control, registro…') +
+    hueso('ambiente', 'Medio ambiente', 'Clima, orden, iluminación, ruido…') +
+    '<div></div></div></div></div>' +
+    '<h3>Conclusión</h3>' +
+    '<label>Causa raíz encontrada *<textarea name="causaRaiz" rows="3" required placeholder="Ej: No existe un procedimiento que indique cómo avisar los pedidos urgentes a bodega.">' + esc(a.causaRaiz) + '</textarea></label>' +
+    '<div class="btns"><button class="btn">Guardar análisis</button></div></form>';
+  $('tabc').innerHTML = h;
+  verMetodo(met);
+}
+
+function verMetodo(m) {
+  $('secPQ').classList.toggle('hidden', m === 'Ishikawa (6M)');
+  $('secIsh').classList.toggle('hidden', m === '5 Porqués');
+}
+
+function guardarAnalisis(ev) {
+  ev.preventDefault();
+  var d = datosForm(ev.target);
+  cargando(true);
+  api('apiGuardarAnalisis', S.clave, S.folio, d, S.usuario).then(function () {
+    aviso('✅ Análisis guardado');
+    refrescar('acciones');
+  }).catch(fallo);
+  return false;
+}
+
+function tAcciones() {
+  var acc = S.det.acciones, r = S.det.reclamo;
+  var h = '';
+  if (!S.det.analisis && !cerrado(r)) h += '<div class="banner info">Recomendación: registre primero la <b>causa raíz</b> para que las acciones ataquen el problema de fondo.</div>';
+  if (S.det.analisis) h += '<div class="banner gris"><b>Causa raíz:</b> ' + esc(S.det.analisis.causaRaiz) + '</div>';
+  h += '<div class="card"><h2>Acciones (' + acc.length + ')</h2>';
+  if (!acc.length) h += '<div class="vacio">Aún no hay acciones definidas.</div>';
+  acc.forEach(function (a) {
+    var cls = accVencida(a) ? 'venc' : (!accAbierta(a) ? 'fin' : '');
+    h += '<div class="acc ' + cls + '"><div class="acc-cab"><div><b>' + esc(a.id) + '</b> · <span class="meta">' + esc(a.tipo) + '</span></div>' +
+      '<div>' + bE(a.estado) + ' <button class="btn sec chico" onclick="mAccion(\'' + esc(a.id) + '\')">Actualizar</button></div></div>' +
+      '<p>' + esc(a.descripcion) + '</p>' +
+      '<div class="meta">👤 ' + esc(a.responsable || 'Sin responsable') + ' · 📅 Compromiso: <span class="' + (accVencida(a) ? 'rojo-t' : '') + '">' + fF(a.fechaCompromiso) + (accVencida(a) ? ' (vencida)' : '') + '</span>' +
+      (a.fechaRealizada ? ' · ✔ Realizada: ' + fF(a.fechaRealizada) : '') + (a.evidencia ? ' · ' + link(a.evidencia) : '') + '</div>' +
+      (a.verificacion ? '<p class="meta">💬 ' + esc(a.verificacion) + '</p>' : '') + '</div>';
+  });
+  h += '</div>';
+  if (!cerrado(r)) {
+    h += '<form class="card form" onsubmit="return nuevaAccion(event)"><h2>+ Agregar acción</h2>' +
+      '<p class="meta"><b>Correctiva:</b> elimina la causa del problema. <b>Preventiva:</b> evita que pase en otro lugar. <b>Contención:</b> medida temporal.</p>' +
+      '<div class="grid"><label>Tipo de acción *<select name="tipo" required>' + opciones(S.d.listas.tiposAccion, 'Correctiva') + '</select></label>' +
+      '<label>Responsable *<select name="responsable" required>' + opciones(nombresResp(), r.responsable, true) + '</select></label>' +
+      '<label>Fecha compromiso *<input type="date" name="fechaCompromiso" required value="' + sumar(S.d.hoy, 7) + '"></label></div>' +
+      '<label>¿Qué se hará? *<textarea name="descripcion" rows="2" required placeholder="Ej: Crear y difundir procedimiento de aviso de pedidos urgentes"></textarea></label>' +
+      '<div class="btns"><button class="btn">Agregar acción</button></div>' +
+      '<p class="meta">Al guardar, el responsable recibe un correo con la tarea.</p></form>';
+  }
+  $('tabc').innerHTML = h;
+}
+
+function nuevaAccion(ev) {
+  ev.preventDefault();
+  var d = datosForm(ev.target);
+  cargando(true);
+  api('apiGuardarAccion', S.clave, S.folio, d, S.usuario).then(function (id) {
+    aviso('✅ Acción ' + id + ' creada');
+    refrescar('acciones');
+  }).catch(fallo);
+  return false;
+}
+
+function mAccion(id) {
+  var a = S.det.acciones.filter(function (x) { return x.id === id; })[0];
+  if (!a) return;
+  modal(cabModal('Actualizar acción ' + a.id) +
+    '<form class="form" onsubmit="return guardarAccion(event,\'' + esc(a.id) + '\')">' +
+    '<div class="problema">' + esc(a.descripcion) + '</div>' +
+    '<div class="grid"><label>Estado<select name="estado">' + opciones(S.d.estadosAccion, a.estado) + '</select>' +
+    '<span class="ayuda">Marque "Realizada" cuando esté terminada.</span></label>' +
+    '<label>Fecha realizada<input type="date" name="fechaRealizada" value="' + esc(a.fechaRealizada) + '"><span class="ayuda">Si la deja vacía se usa la fecha de hoy.</span></label>' +
+    '<label>Responsable<select name="responsable">' + opciones(nombresResp(), a.responsable, true) + '</select></label>' +
+    '<label>Fecha compromiso<input type="date" name="fechaCompromiso" value="' + esc(a.fechaCompromiso) + '"></label></div>' +
+    '<label>Evidencia (enlace)<input name="evidencia" value="' + esc(a.evidencia) + '" placeholder="Enlace de Drive a la foto, registro o documento"></label>' +
+    '<label>Comentario / verificación<textarea name="verificacion" rows="3">' + esc(a.verificacion) + '</textarea></label>' +
+    '<div class="btns"><button class="btn">Guardar</button><button type="button" class="btn sec" onclick="cerrarModal()">Cancelar</button></div></form>');
+}
+
+function guardarAccion(ev, id) {
+  ev.preventDefault();
+  var d = datosForm(ev.target);
+  cargando(true);
+  api('apiActualizarAccion', S.clave, id, d, S.usuario).then(function (r) {
+    cerrarModal();
+    aviso(r === 'Sin cambios' ? 'No había cambios' : '✅ Acción actualizada');
+    refrescar('acciones');
+  }).catch(fallo);
+  return false;
+}
+
+function tSeg() {
+  var seg = S.det.seguimiento;
+  var h = '<form class="card form" onsubmit="return guardarNota(event)"><h2>Agregar nota de seguimiento</h2>' +
+    '<label>Nota<textarea name="nota" rows="2" required placeholder="Ej: Se llamó al cliente para informar el avance."></textarea></label>' +
+    '<div class="btns"><button class="btn">Agregar nota</button></div></form>' +
+    '<div class="card"><h2>Historial</h2>';
+  if (!seg.length) h += '<div class="vacio">Sin movimientos.</div>';
+  else h += '<div class="tl">' + seg.map(function (s) {
+    return '<div class="ev"><div class="q">' + fF(s.fecha) + ' · ' + esc(s.usuario || '—') + '</div><div class="e">' + esc(s.evento) + '</div><div>' + esc(s.detalle) + '</div></div>';
+  }).join('') + '</div>';
+  $('tabc').innerHTML = h + '</div>';
+}
+
+function guardarNota(ev) {
+  ev.preventDefault();
+  var nota = ev.target.nota.value.trim();
+  cargando(true);
+  api('apiNota', S.clave, S.folio, nota, S.usuario).then(function () {
+    aviso('✅ Nota agregada');
+    abrir(S.folio, 'seg');
+  }).catch(fallo);
+  return false;
+}
+
+function mEstado() {
+  var r = S.det.reclamo;
+  var ops = S.d.estados.filter(function (e) { return e !== 'Cerrado' && e !== r.estado; });
+  modal(cabModal('Cambiar estado de ' + r.folio) +
+    '<form class="form" onsubmit="return guardarEstado(event)">' +
+    '<p class="meta">Estado actual: ' + bE(r.estado) + '. Normalmente el estado cambia solo al guardar el análisis y las acciones; use esto solo si necesita corregirlo o anular un registro.</p>' +
+    '<label>Nuevo estado<select name="estado">' + opciones(ops, ops[0]) + '</select></label>' +
+    '<label>Comentario (obligatorio si anula)<textarea name="comentario" rows="2"></textarea></label>' +
+    '<div class="btns"><button class="btn">Cambiar</button><button type="button" class="btn sec" onclick="cerrarModal()">Cancelar</button></div></form>');
+}
+
+function guardarEstado(ev) {
+  ev.preventDefault();
+  var d = datosForm(ev.target);
+  cargando(true);
+  api('apiCambiarEstado', S.clave, S.folio, d.estado, d.comentario, S.usuario).then(function () {
+    cerrarModal(); aviso('✅ Estado actualizado'); refrescar();
+  }).catch(fallo);
+  return false;
+}
+
+function mCerrar() {
+  var r = S.det.reclamo;
+  var pend = S.det.acciones.filter(accAbierta).length;
+  modal(cabModal('Verificar eficacia y cerrar ' + r.folio) +
+    '<form class="form" onsubmit="return guardarCierre(event)">' +
+    (pend ? '<div class="banner rojo">Atención: hay ' + pend + ' acción(es) aún pendientes.</div>' : '') +
+    (!S.det.analisis ? '<div class="banner rojo">Atención: este registro no tiene análisis de causa raíz.</div>' : '') +
+    '<p>Revise si el problema <b>dejó de ocurrir</b> después de aplicar las acciones.</p>' +
+    '<label class="chk"><input type="radio" name="eficaz" value="Sí" required> Sí, fueron eficaces → <b>cerrar el registro</b></label>' +
+    '<label class="chk"><input type="radio" name="eficaz" value="No"> No fueron eficaces → <b>volver a analizar la causa</b></label>' +
+    '<label>Comentario de la verificación *<textarea name="comentario" rows="3" required placeholder="Ej: Se revisaron los despachos de las últimas 4 semanas y no hubo atrasos."></textarea></label>' +
+    (r.correoContacto ? '<label class="chk"><input type="checkbox" name="avisar" value="1" checked> Avisar al cliente por correo (' + esc(r.correoContacto) + ') si se cierra</label>' : '') +
+    '<div class="btns"><button class="btn">Confirmar</button><button type="button" class="btn sec" onclick="cerrarModal()">Cancelar</button></div></form>');
+}
+
+function guardarCierre(ev) {
+  ev.preventDefault();
+  var d = datosForm(ev.target);
+  cargando(true);
+  api('apiCerrar', S.clave, S.folio, d.eficaz, d.comentario, d.avisar === '1', S.usuario).then(function () {
+    cerrarModal();
+    aviso(d.eficaz === 'Sí' ? '✅ Registro cerrado' : 'Se reabrió el análisis');
+    refrescar(d.eficaz === 'Sí' ? 'datos' : 'causa');
+  }).catch(fallo);
+  return false;
+}
+
+/* ---------- ACCIONES (todas) ---------- */
+function vAcciones() {
+  var f = S.fa;
+  var ops = [['abiertas', 'Pendientes y en curso'], ['vencidas', 'Vencidas'], ['todas', 'Todas']]
+    .concat(S.d.estadosAccion.map(function (e) { return [e, e]; }));
+  $('vista').innerHTML = '<h1>Acciones</h1><p class="sub">Todas las acciones correctivas y preventivas. Haga clic para abrir el registro.</p>' +
+    '<div class="filtros"><select onchange="S.fa.estado=this.value;pintarAcc()">' +
+    ops.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (o[0] === f.estado ? ' selected' : '') + '>Estado: ' + esc(o[1]) + '</option>'; }).join('') + '</select>' +
+    '<select onchange="S.fa.resp=this.value;pintarAcc()"><option value="">Responsable: todos</option>' + opciones(nombresResp(), f.resp) + '</select></div>' +
+    '<div id="tabla"></div>';
+  pintarAcc();
+}
+
+function pintarAcc() {
+  var f = S.fa;
+  var lista = S.d.acciones.filter(function (a) {
+    if (f.estado === 'abiertas' && !accAbierta(a)) return false;
+    if (f.estado === 'vencidas' && !accVencida(a)) return false;
+    if (S.d.estadosAccion.indexOf(f.estado) >= 0 && a.estado !== f.estado) return false;
+    if (f.resp && a.responsable !== f.resp) return false;
+    return true;
+  }).sort(function (a, b) { return String(a.fechaCompromiso).localeCompare(String(b.fechaCompromiso)); });
+  var h = '<div class="cuenta">' + lista.length + ' acción(es)</div>';
+  if (!lista.length) { $('tabla').innerHTML = h + '<div class="card vacio">No hay acciones con estos filtros.</div>'; return; }
+  h += '<div class="tabla-wrap"><table><thead><tr><th>ID</th><th>Tipo</th><th>Acción</th><th>Responsable</th><th>Compromiso</th><th>Estado</th></tr></thead><tbody>' +
+    lista.map(function (a) {
+      return '<tr onclick="abrir(\'' + esc(a.folio) + '\',\'acciones\')"><td><b>' + esc(a.id) + '</b></td><td>' + esc(a.tipo) + '</td>' +
+        '<td><div class="desc">' + esc(a.descripcion) + '</div></td><td>' + esc(a.responsable || '—') + '</td>' +
+        '<td class="' + (accVencida(a) ? 'rojo-t' : '') + '">' + fF(a.fechaCompromiso) + (accVencida(a) ? '<br><small>vencida</small>' : '') + '</td><td>' + bE(a.estado) + '</td></tr>';
+    }).join('') + '</tbody></table></div>';
+  $('tabla').innerHTML = h;
+}
+
+/* ---------- INFORME PARA IMPRIMIR ---------- */
+function imprimir() {
+  var r = S.det.reclamo, a = S.det.analisis, acc = S.det.acciones;
+  var fila = function (t, v) { return '<tr><th style="width:28%">' + t + '</th><td>' + (v ? esc(v).replace(/\n/g, '<br>') : '—') + '</td></tr>'; };
+  var h = '<h1>' + esc(S.d.empresa) + ' — Informe de reclamo / no conformidad</h1>' +
+    '<p>Folio <b>' + esc(r.folio) + '</b> · Estado: <b>' + esc(r.estado) + '</b> · Impreso el ' + fF(S.d.hoy) + '</p>' +
+    '<h2>1. Identificación</h2><table>' + fila('Fecha registro', fF(r.fecha)) + fila('Tipo', r.tipo) + fila('Origen', r.origen) +
+    fila('Área', r.area) + fila('Producto / servicio', r.producto) + fila('Cliente / proveedor', r.cliente) +
+    fila('Contacto', [r.contacto, r.correoContacto, r.telefono].filter(Boolean).join(' · ')) + fila('Severidad', r.severidad) +
+    fila('Responsable', r.responsable) + fila('Fecha límite', fF(r.fechaLimite)) + '</table>' +
+    '<h2>2. Descripción del problema</h2><table>' + fila('Descripción', r.descripcion) + fila('Acción inmediata', r.contencion) + fila('Evidencia', r.evidencia) + '</table>' +
+    '<h2>3. Análisis de causa raíz</h2>';
+  if (a) {
+    h += '<table>' + fila('Método', a.metodo);
+    [1, 2, 3, 4, 5].forEach(function (i) { if (a['p' + i]) h += fila('Por qué ' + i, a['p' + i]); });
+    [['manoObra', 'Mano de obra'], ['metodoTrabajo', 'Método'], ['maquina', 'Máquina / equipo'], ['material', 'Material'], ['medicion', 'Medición'], ['ambiente', 'Medio ambiente']]
+      .forEach(function (x) { if (a[x[0]]) h += fila('6M · ' + x[1], a[x[0]]); });
+    h += fila('CAUSA RAÍZ', a.causaRaiz) + fila('Analizado por', (a.analizadoPor || '') + ' · ' + fF(a.fechaAnalisis)) + '</table>';
+  } else h += '<p>Sin análisis registrado.</p>';
+  h += '<h2>4. Acciones</h2>';
+  if (acc.length) h += '<table><tr><th>ID</th><th>Tipo</th><th>Acción</th><th>Responsable</th><th>Compromiso</th><th>Realizada</th><th>Estado</th></tr>' +
+    acc.map(function (x) { return '<tr><td>' + esc(x.id) + '</td><td>' + esc(x.tipo) + '</td><td>' + esc(x.descripcion) + '</td><td>' + esc(x.responsable) + '</td><td>' + fF(x.fechaCompromiso) + '</td><td>' + fF(x.fechaRealizada) + '</td><td>' + esc(x.estado) + '</td></tr>'; }).join('') + '</table>';
+  else h += '<p>Sin acciones registradas.</p>';
+  h += '<h2>5. Verificación de eficacia y cierre</h2><table>' + fila('¿Eficaz?', r.eficaz) + fila('Comentario', r.comentarioCierre) + fila('Fecha de cierre', fF(r.fechaCierre)) + '</table>' +
+    '<div class="firmas"><div>Responsable</div><div>Jefe de Calidad</div></div>';
+  $('print-area').innerHTML = h;
+  setTimeout(function () { window.print(); }, 150);
+}
+
+/* ---------- FORMULARIO PÚBLICO PARA CLIENTES ---------- */
+function iniciarCliente() {
+  cargando(true);
+  api('apiListasPublicas').then(function (d) {
+    cargando(false);
+    S.pub = d;
+    formCliente();
+  }).catch(fallo);
+}
+
+function formCliente() {
+  var d = S.pub;
+  $('app').innerHTML = '<div class="centro"><form class="login cliente-box form" onsubmit="return enviarCliente(event)">' +
+    '<div class="logo">✉</div><h1>' + esc(d.empresa) + '</h1>' +
+    '<p class="sub">Formulario de reclamos. Cuéntenos qué pasó y le responderemos a la brevedad.</p>' +
+    '<div class="grid"><label>Empresa o nombre *<input name="cliente" required maxlength="200"></label>' +
+    '<label>Persona de contacto *<input name="contacto" required maxlength="200"></label>' +
+    '<label>Correo electrónico<input name="correoContacto" type="email" maxlength="200"></label>' +
+    '<label>Teléfono<input name="telefono" maxlength="50" placeholder="+56 9 ..."></label>' +
+    '<label>Producto o servicio<select name="producto">' + opciones(d.productos, '', true) + '<option value="Otro">Otro</option></select></label>' +
+    '<label>N° de factura, guía o pedido<input name="documento" maxlength="100"></label></div>' +
+    '<label>Describa su reclamo *<textarea name="descripcion" rows="5" required maxlength="3000" placeholder="¿Qué pasó? ¿Cuándo? ¿Qué solución espera?"></textarea></label>' +
+    '<label>Enlace a foto o documento (opcional)<input name="evidencia" maxlength="500" placeholder="Enlace de Google Drive, Dropbox, etc."></label>' +
+    '<div class="trampa"><label>No completar<input name="web" tabindex="-1" autocomplete="off"></label></div>' +
+    '<p class="meta">Indique al menos un correo o un teléfono para poder responderle.</p>' +
+    '<div class="btns"><button class="btn" style="width:100%">Enviar reclamo</button></div></form></div>';
+}
+
+function enviarCliente(ev) {
+  ev.preventDefault();
+  var d = datosForm(ev.target);
+  if (!d.correoContacto && !d.telefono) { aviso('Indique un correo o un teléfono', 'error'); return false; }
+  cargando(true);
+  api('apiReclamoCliente', d).then(function (folio) {
+    cargando(false);
+    $('app').innerHTML = '<div class="centro"><div class="login cliente-box"><div class="logo">✓</div>' +
+      '<h1>¡Reclamo recibido!</h1><p>Gracias por escribirnos. Su número de seguimiento es:</p>' +
+      '<div class="folio-grande">' + esc(folio) + '</div>' +
+      '<p class="meta">Guarde este número. ' + (d.correoContacto ? 'Le enviamos una copia a ' + esc(d.correoContacto) + '.' : 'Lo contactaremos al teléfono indicado.') + '</p>' +
+      '<div class="btns"><button class="btn sec" onclick="formCliente()">Enviar otro reclamo</button></div></div></div>';
+  }).catch(fallo);
+  return false;
+}
+</script>
+</body>
+</html>
