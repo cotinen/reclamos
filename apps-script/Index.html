@@ -299,12 +299,27 @@ function cabModal(t) { return '<div class="modal-cab"><h2>' + esc(t) + '</h2><bu
 
 /* ---------- inicio ---------- */
 window.onload = function () {
+  if (typeof google === 'undefined' || !google.script) return fueraDeGoogle();
   if (MODO === 'cliente') return iniciarCliente();
   var g = null;
   try { g = JSON.parse(localStorage.getItem('rc_sesion') || 'null'); } catch (e) {}
   if (g && g.clave) { S.clave = g.clave; S.usuario = g.usuario || ''; entrar(); }
   else pantallaLogin();
 };
+
+// Este archivo solo funciona publicado desde Google Apps Script
+function fueraDeGoogle() {
+  $('app').innerHTML =
+    '<div class="centro"><div class="login cliente-box">' +
+    '<div class="logo">!</div><h1>Esta página se abre desde Google</h1>' +
+    '<p>Este archivo es parte del sistema y <b>no funciona abierto directamente</b> (en Hostinger, GitHub o en su computador).</p>' +
+    '<ol style="padding-left:20px;line-height:1.6">' +
+    '<li>Péguelo en <b>Apps Script</b> de su planilla, con el nombre <b>Index</b>.</li>' +
+    '<li>Publíquelo en <b>Implementar → Nueva implementación → Aplicación web</b>.</li>' +
+    '<li>Abra el enlace que le da Google (termina en <b>/exec</b>).</li></ol>' +
+    '<p class="meta">Para su sitio web use el archivo <b>index.html</b> (minúscula) de la raíz del repositorio, con ese enlace pegado.</p>' +
+    '</div></div>';
+}
 
 function pantallaLogin() {
   $('app').innerHTML =
