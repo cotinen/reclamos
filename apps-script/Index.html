@@ -158,6 +158,7 @@
     .espina{grid-template-columns:1fr} .espina .linea{display:none}
     .fish{grid-template-rows:auto}
     .barra{grid-template-columns:100px 1fr 34px}
+    input,select,textarea{font-size:16px!important} /* evita que el iPhone acerque la pantalla */
   }
 
   /* Acciones */
@@ -253,7 +254,7 @@ function fallo(e) {
   cargando(false);
   var m = (e && e.message) ? e.message : String(e);
   m = m.replace(/^Exception:\s*/, '').replace(/^Error:\s*/, '');
-  if (/Clave incorrecta/.test(m) && MODO !== 'cliente') { salir(true); }
+  if (/Clave incorrecta|sesión venció|cambie la clave de acceso/.test(m) && MODO !== 'cliente') { salir(true); }
   aviso(m, 'error');
 }
 function slug(s) {
@@ -303,8 +304,12 @@ window.onload = function () {
   if (MODO === 'cliente') return iniciarCliente();
   var g = null;
   try { g = JSON.parse(localStorage.getItem('rc_sesion') || 'null'); } catch (e) {}
-  if (g && g.clave) { S.clave = g.clave; S.usuario = g.usuario || ''; entrar(); }
-  else pantallaLogin();
+  if (!g || !g.clave) return pantallaLogin();
+  S.usuario = g.usuario || '';
+  if (g.clave.indexOf('s1.') === 0) { S.clave = g.clave; return entrar(); }
+  // Equipo que guardaba la clave con la versión anterior: se cambia por una sesión
+  cargando(true);
+  api('apiLogin', g.clave).then(function (r) { abrirSesion(r, true); }).catch(function (e) { pantallaLogin(); fallo(e); });
 };
 
 // Este archivo solo funciona publicado desde Google Apps Script
@@ -336,17 +341,19 @@ function login(ev) {
   ev.preventDefault();
   var f = ev.target;
   S.usuario = f.usuario.value.trim();
-  S.clave = f.clave.value.trim();
   var recordar = f.rec.checked;
   cargando(true);
-  api('apiLogin', S.clave).then(function () {
-    try {
-      if (recordar) localStorage.setItem('rc_sesion', JSON.stringify({ clave: S.clave, usuario: S.usuario }));
-      else localStorage.removeItem('rc_sesion');
-    } catch (e) {}
-    entrar();
-  }).catch(fallo);
+  api('apiLogin', f.clave.value.trim()).then(function (r) { abrirSesion(r, recordar); }).catch(fallo);
   return false;
+}
+
+function abrirSesion(r, recordar) {
+  S.clave = r.sesion;
+  try {
+    if (recordar) localStorage.setItem('rc_sesion', JSON.stringify({ clave: S.clave, usuario: S.usuario }));
+    else localStorage.removeItem('rc_sesion');
+  } catch (e) {}
+  entrar();
 }
 
 function salir(silencioso) {
@@ -995,7 +1002,7 @@ function enviarCliente(ev) {
     $('app').innerHTML = '<div class="centro"><div class="login cliente-box"><div class="logo">✓</div>' +
       '<h1>¡Reclamo recibido!</h1><p>Gracias por escribirnos. Su número de seguimiento es:</p>' +
       '<div class="folio-grande">' + esc(folio) + '</div>' +
-      '<p class="meta">Guarde este número. ' + (d.correoContacto ? 'Le enviamos una copia a ' + esc(d.correoContacto) + '.' : 'Lo contactaremos al teléfono indicado.') + '</p>' +
+      '<p class="meta">Guarde este número. ' + (d.correoContacto ? 'Si el correo está bien escrito, recibirá una copia en ' + esc(d.correoContacto) + '.' : 'Lo contactaremos al teléfono indicado.') + '</p>' +
       '<div class="btns"><button class="btn sec" onclick="formCliente()">Enviar otro reclamo</button></div></div></div>';
   }).catch(fallo);
   return false;

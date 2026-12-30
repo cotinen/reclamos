@@ -51,7 +51,7 @@ var SEVERIDADES = ['Crítica', 'Alta', 'Media', 'Baja'];
 // Parámetros de la hoja Configuracion: [clave, texto en la hoja, valor por defecto]
 var PARAMETROS = [
   ['empresa', 'Nombre de la empresa', 'Mi Empresa'],
-  ['clave', 'Clave de acceso a la aplicación', '1234'],
+  ['clave', 'Clave de acceso a la aplicación', ''], // al instalar se crea una al azar
   ['correoCalidad', 'Correo del jefe de calidad', ''],
   ['enviarCorreos', 'Enviar correos automáticos (SI/NO)', 'SI'],
   ['diasCritica', 'Días para cerrar: Crítica', 3],
@@ -61,6 +61,14 @@ var PARAMETROS = [
   ['avisoDias', 'Avisar acciones que vencen en (días)', 2],
   ['prefijo', 'Prefijo del folio', 'RNC']
 ];
+
+// Límites de seguridad
+var INTENTOS_CLAVE = 10;       // claves equivocadas antes de bloquear nuevos ingresos
+var MINUTOS_BLOQUEO = 15;      // duración del bloqueo
+var DIAS_SESION = 30;          // cada cuánto se vuelve a pedir la clave
+var FORMULARIOS_POR_HORA = 30; // reclamos por hora desde el formulario público
+var COPIAS_POR_CORREO = 3;     // copias al mismo correo cada 6 horas
+var RESERVA_CORREOS = 30;      // correos diarios que el formulario público no puede gastar
 
 // Listas desplegables editables (columnas D a H de Configuracion)
 var LISTAS = [
@@ -103,7 +111,7 @@ function doGet(e) {
 
 function apiLogin(clave) {
   var cfg = validar_(clave);
-  return { empresa: cfg.empresa };
+  return { empresa: cfg.empresa, sesion: crearSesion_(cfg) };
 }
 
 function apiInicio(clave) {
@@ -230,6 +238,12 @@ function apiReclamoCliente(d) {
   if (d.web) return 'OK'; // campo trampa anti-spam
   if (!d.cliente || !d.contacto || !d.descripcion) throw new Error('Complete los campos obligatorios.');
   if (!d.correoContacto && !d.telefono) throw new Error('Indique un correo o un teléfono de contacto.');
+  if (d.correoContacto && !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(String(d.correoContacto).trim())) {
+    throw new Error('Revise el correo: debe ser uno solo, por ejemplo nombre@empresa.cl');
+  }
+  if (!permitir_('form-' + Math.floor(Date.now() / 3600000), FORMULARIOS_POR_HORA, 3600)) {
+    throw new Error('Estamos recibiendo muchos envíos. Espere un momento e intente nuevamente.');
+  }
   var datos = {
     tipo: 'Reclamo de cliente',
     origen: 'Formulario web',
@@ -243,8 +257,10 @@ function apiReclamoCliente(d) {
     severidad: 'Media',
     area: ''
   };
-  var folio = crearReclamo_(cfg, datos, 'Formulario web');
-  if (datos.correoContacto) {
+  // El reclamo siempre se guarda. Los correos se omiten si queda poca cuota diaria.
+  var hayCuota = MailApp.getRemainingDailyQuota() > RESERVA_CORREOS;
+  var folio = crearReclamo_(cfg, datos, 'Formulario web', !hayCuota);
+  if (datos.correoContacto && hayCuota && permitir_('copia-' + huella_(datos.correoContacto.toLowerCase()), COPIAS_POR_CORREO, 21600)) {
     correo_(cfg, datos.correoContacto, 'Recibimos su reclamo ' + folio,
       '<p>Estimado(a) ' + esc_(datos.contacto) + ':</p>' +
       '<p>Recibimos su reclamo y quedó registrado con el folio <b>' + esc_(folio) + '</b>. ' +
@@ -258,7 +274,7 @@ function apiReclamoCliente(d) {
  *  LÓGICA DEL SISTEMA
  * ============================================================ */
 
-function crearReclamo_(cfg, d, usuario) {
+function crearReclamo_(cfg, d, usuario, sinCorreos) {
   d = d || {};
   if (!d.descripcion) throw new Error('Falta la descripción del problema.');
   var sev = SEVERIDADES.indexOf(d.severidad) >= 0 ? d.severidad : 'Media';
@@ -297,7 +313,7 @@ function crearReclamo_(cfg, d, usuario) {
   log_(obj.folio, usuario, 'Registro creado',
     obj.tipo + ' · Severidad ' + sev + (obj.responsable ? ' · Responsable: ' + obj.responsable : ''));
   var guardado = buscar_(H.REC, 'folio', obj.folio) || obj;
-  var destinos = unicos_([guardado.correoResp, cfg.correoCalidad]);
+  var destinos = sinCorreos ? [] : unicos_([guardado.correoResp, cfg.correoCalidad]);
   destinos.forEach(function (para) {
     correo_(cfg, para, 'Nuevo registro ' + obj.folio + ' (' + sev + ')',
       '<p>Se registró un nuevo reclamo / no conformidad.</p>' + tablaReclamo_(guardado) + botonApp_());
@@ -439,7 +455,15 @@ function cerrar_(cfg, folio, eficaz, comentario, avisarCliente, usuario) {
  *  RECORDATORIOS AUTOMÁTICOS
  * ============================================================ */
 
-function enviarRecordatorios() {
+// La ejecuta el reloj de Google cada día. Desde la página web no hace nada.
+function enviarRecordatorios(e) {
+  var id = e && e.triggerUid ? String(e.triggerUid) : '';
+  var esReloj = !!id && ScriptApp.getProjectTriggers().some(function (t) { return String(t.getUniqueId()) === id; });
+  if (!esReloj) throw new Error('Use el menú 🛠 Reclamo Cero → Enviar recordatorios ahora.');
+  return enviarRecordatorios_();
+}
+
+function enviarRecordatorios_() {
   var cfg = leerConfig_();
   var hoy = hoy_();
   var limite = sumarDiasTexto_(hoy, Number(cfg.avisoDias) || 2);
@@ -492,18 +516,21 @@ function enviarRecordatorios() {
 }
 
 function enviarRecordatoriosMenu() {
-  var n = enviarRecordatorios();
+  soloPlanilla_();
+  var n = enviarRecordatorios_();
   SpreadsheetApp.getUi().alert(n ? '✅ Se enviaron ' + n + ' correo(s) de recordatorio.' :
     'No hay acciones vencidas ni por vencer. No se envió ningún correo.');
 }
 
 function activarRecordatorios() {
+  soloPlanilla_();
   desactivarRecordatorios(true);
   ScriptApp.newTrigger('enviarRecordatorios').timeBased().everyDays(1).atHour(8).create();
   SpreadsheetApp.getUi().alert('✅ Recordatorios activados.\nTodos los días, cerca de las 8:00, se enviarán avisos de acciones vencidas o por vencer.');
 }
 
 function desactivarRecordatorios(silencioso) {
+  soloPlanilla_();
   ScriptApp.getProjectTriggers().forEach(function (t) {
     if (t.getHandlerFunction() === 'enviarRecordatorios') ScriptApp.deleteTrigger(t);
   });
@@ -515,6 +542,7 @@ function desactivarRecordatorios(silencioso) {
  * ============================================================ */
 
 function instalarSistema() {
+  soloPlanilla_();
   var ss = SpreadsheetApp.getActive();
   Object.keys(ESQUEMA).forEach(function (n) {
     prepararHoja_(ss, n, ESQUEMA[n].map(function (c) { return c[1]; }));
@@ -528,7 +556,7 @@ function instalarSistema() {
   });
   ss.setActiveSheet(ss.getSheetByName(H.CFG));
   SpreadsheetApp.getUi().alert('✅ Sistema instalado.\n\n' +
-    'Ahora:\n• Complete la hoja "Configuracion" (empresa, clave y correo de calidad).\n' +
+    'Ahora:\n• Complete la hoja "Configuracion" (empresa y correo de calidad). Ahí también está la clave de acceso.\n' +
     '• Agregue a las personas en la hoja "Responsables".\n' +
     '• Publique la aplicación (paso 5 del manual).');
 }
@@ -552,7 +580,8 @@ function prepararConfig_(ss) {
   PARAMETROS.forEach(function (p, i) {
     var fila = i + 2;
     sh.getRange(fila, 1).setValue(p[1]);
-    if (sh.getRange(fila, 2).getValue() === '' && p[2] !== '') sh.getRange(fila, 2).setValue(p[2]);
+    var inicial = p[0] === 'clave' ? 'rc-' + Utilities.getUuid().replace(/-/g, '').substring(0, 10) : p[2];
+    if (sh.getRange(fila, 2).getValue() === '' && inicial !== '') sh.getRange(fila, 2).setValue(inicial);
   });
   LISTAS.forEach(function (l, j) {
     var col = 4 + j;
@@ -802,11 +831,67 @@ function leerConfig_() {
   return cfg;
 }
 
+// Acepta una sesión vigente o la clave de acceso. Las claves equivocadas se cuentan.
 function validar_(clave) {
-  var cfg = leerConfig_();
-  if (String(clave || '').trim() !== String(cfg.clave).trim()) throw new Error('Clave incorrecta.');
+  var cfg = leerConfig_(), dato = String(clave || '').trim(), real = String(cfg.clave || '').trim();
+  if (!real || real === '1234') {
+    throw new Error('Por seguridad, cambie la clave de acceso en la hoja Configuracion de la planilla. La clave inicial 1234 ya no se acepta.');
+  }
+  if (dato.indexOf('s1.') === 0) {
+    var partes = dato.split('.');
+    if (Number(partes[1]) > Date.now() && partes[2] === firma_(cfg, partes[1])) return cfg;
+    throw new Error('Su sesión venció. Ingrese nuevamente.');
+  }
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var cache = CacheService.getScriptCache(), n = Number(cache.get('intentos') || 0);
+    if (n >= INTENTOS_CLAVE) throw new Error('Demasiados intentos. Espere ' + MINUTOS_BLOQUEO + ' minutos e intente nuevamente.');
+    if (dato !== real) {
+      cache.put('intentos', String(n + 1), MINUTOS_BLOQUEO * 60);
+      throw new Error('Clave incorrecta.');
+    }
+  } finally {
+    lock.releaseLock();
+  }
   return cfg;
 }
+
+// La sesión reemplaza a la clave en el navegador. Deja de servir si se cambia la clave.
+function crearSesion_(cfg) {
+  var vence = String(Date.now() + DIAS_SESION * 86400000);
+  return 's1.' + vence + '.' + firma_(cfg, vence);
+}
+
+function firma_(cfg, vence) {
+  var p = PropertiesService.getScriptProperties(), secreto = p.getProperty('secreto');
+  if (!secreto) {
+    p.setProperty('secreto', Utilities.getUuid() + Utilities.getUuid());
+    secreto = p.getProperty('secreto');
+  }
+  return huella_([secreto, vence, String(cfg.clave).trim(), secreto].join('|'));
+}
+
+function huella_(texto) {
+  return Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, texto, Utilities.Charset.UTF_8)).replace(/=+$/, '');
+}
+
+// Cuenta usos y responde false al pasar el máximo
+function permitir_(nombre, maximo, segundos) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var cache = CacheService.getScriptCache(), n = Number(cache.get(nombre) || 0);
+    if (n >= maximo) return false;
+    cache.put(nombre, String(n + 1), segundos);
+    return true;
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// Detiene las funciones del menú si alguien las llama desde la página web
+function soloPlanilla_() { SpreadsheetApp.getUi(); }
 
 function hoja_(n) {
   var sh = SpreadsheetApp.getActive().getSheetByName(n);
@@ -908,6 +993,7 @@ function valorCelda_(clave, v) {
   if (typeof v === 'string') {
     v = v.substring(0, 5000);
     if (/^[=+\-@]/.test(v)) v = "'" + v; // evita que un texto se convierta en fórmula
+    else if (/^0\d+$/.test(v)) v = "'" + v; // conserva los ceros iniciales de teléfonos y códigos
   }
   return v;
 }

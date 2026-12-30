@@ -49,7 +49,7 @@ Abierto → En análisis → En acción → En verificación → ¿Eficaz?
     - Haga clic en **+ → HTML**, nómbrelo exactamente `Index` y pegue el contenido de `apps-script/Index.html`.
     - Guarde con Ctrl + S.
 3. **Instalar.** Recargue la planilla (F5). En el menú nuevo **🛠 Reclamo Cero** elija **1) Instalar o reparar el sistema** y autorice los permisos que pide Google. Si aparece "Google no ha verificado esta aplicación", use **Configuración avanzada → Ir a Reclamo Cero → Permitir**.
-4. **Configurar.** En la hoja **Configuracion** complete la columna VALOR: nombre de la empresa, **clave de acceso** (viene como `1234`, cámbiela), correo del jefe de calidad y plazos. Agregue a las personas en la hoja **Responsables**.
+4. **Configurar.** En la hoja **Configuracion** complete la columna VALOR: nombre de la empresa, **clave de acceso** (se crea una al azar; puede cambiarla por otra larga), correo del jefe de calidad y plazos. Agregue a las personas en la hoja **Responsables**.
 5. **Publicar.** En Apps Script: **Implementar → Nueva implementación → Aplicación web**, con *Ejecutar como: Yo* y *Quién tiene acceso: Cualquier persona*. Copie la URL.
 6. **Enlaces.** En la planilla use **🛠 Reclamo Cero → 2) Ver enlaces de la aplicación**:
     - Aplicación interna: la URL (pide nombre y clave).
@@ -91,5 +91,7 @@ Hostinger no puede ejecutar el sistema por sí solo (por eso, sin un `index.html
 ## Notas
 
 - Los correos salen desde la cuenta de Google que publica la aplicación (Gmail gratuito: unos 100 al día).
-- La clave de acceso se guarda en la propia planilla, no en este código. El valor `1234` es solo el inicial.
+- La clave de acceso se guarda en la propia planilla, no en este código. La clave `1234` de versiones anteriores ya no se acepta.
+- Tras 10 claves equivocadas se bloquean los ingresos nuevos por 15 minutos. Quien ya entró sigue trabajando.
+- El formulario para clientes acepta hasta 30 reclamos por hora. Los límites están al comienzo de `Codigo.gs`.
 - Para incrustar solo el formulario dentro de una página existente (WordPress, Elementor): `<iframe src="SU-URL?vista=cliente" width="100%" height="1100" style="border:0"></iframe>`.
